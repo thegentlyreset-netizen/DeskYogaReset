@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7-Day Desk Yoga Reset</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Nunito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        html, body { height: 100%; margin: 0; }
+        .font-heading { font-family: 'DM Serif Display', serif; }
+        .font-body { font-family: 'Nunito', sans-serif; }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes checkPop {
+            0% { transform: scale(0); }
+            60% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .anim-breathe { animation: breathe 4s ease-in-out infinite; }
+        .anim-fade-in { animation: fadeInUp 0.5s ease-out forwards; opacity: 0; }
+        .anim-check { animation: checkPop 0.35s ease-out; }
+        .pose-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .pose-card:hover { transform: translateY(-2px); }
+        .day-tab { transition: all 0.25s ease; }
+        .day-tab.active { transform: scale(1.05); }
+        .progress-fill { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .timer-ring { transition: stroke-dashoffset 1s linear; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full font-body">
+  <div id="app" class="h-full w-full overflow-auto" style="background-color: #f0ebe3;">
+   <!-- Header -->
+   <header class="relative overflow-hidden px-5 pt-8 pb-6" style="background: linear-gradient(135deg, #2d4a3e 0%, #3a6b5a 50%, #4a7c6b 100%);">
+    <div class="absolute top-4 right-4 w-32 h-32 rounded-full anim-breathe" style="background: radial-gradient(circle, rgba(212,195,168,0.25), transparent 70%);"></div>
+    <div class="absolute bottom-0 left-8 w-20 h-20 rounded-full anim-breathe" style="background: radial-gradient(circle, rgba(212,195,168,0.15), transparent 70%); animation-delay: 2s;"></div>
+    <div class="relative z-10 max-w-lg mx-auto">
+     <div class="flex items-center justify-between gap-2 mb-1">
+      <div class="flex items-center gap-2">
+       <i data-lucide="flower-2" style="width:20px;height:20px;color:#d4c3a8;"></i> <span class="text-xs font-semibold tracking-widest uppercase" style="color: #d4c3a8;">The Gently Reset Daily Practice</span>
+      </div><button id="home-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all" style="background-color: rgba(212,195,168,0.2); color: #d4c3a8; display: none;" onclick="goHome()"> <i data-lucide="home" style="width:14px;height:14px;"></i> </button>
+     </div>
+     <h1 id="app-title" class="font-heading text-2xl md:text-3xl mb-1" style="color: #f0ebe3;">7-Day Desk Yoga Reset</h1>
+     <p id="app-subtitle" class="text-sm" style="color: #a8c4b8;">Gentle stretches you can do right at your desk — no mat needed</p>
+    </div>
+   </header><!-- Progress Bar -->
+   <div class="max-w-lg mx-auto px-5 -mt-3 relative z-10">
+    <div class="rounded-xl p-4 shadow-sm" style="background-color: #ffffff;">
+     <div class="flex justify-between items-center mb-2">
+      <span class="text-xs font-bold uppercase tracking-wider" style="color: #2d4a3e;">Weekly Progress</span> <span id="progress-text" class="text-xs font-bold" style="color: #c4956a;">0 / 7 days</span>
+     </div>
+     <div class="w-full h-2.5 rounded-full" style="background-color: #e8e0d5;">
+      <div id="progress-bar" class="h-full rounded-full progress-fill" style="width: 0%; background: linear-gradient(90deg, #c4956a, #d4a87a);"></div>
+     </div>
+     <p id="cta-text" class="text-xs mt-2 font-medium" style="color: #7a8b7e;">Complete each day's poses to build your streak!</p>
+    </div>
+   </div><!-- Day Tabs -->
+   <div class="max-w-lg mx-auto px-5 mt-4">
+    <div id="day-tabs" class="flex gap-2 overflow-x-auto pb-2" style="-webkit-overflow-scrolling: touch;"></div>
+   </div><!-- Summary Page -->
+   <div id="summary-page" style="display: none;" class="max-w-lg mx-auto px-5 mt-6 pb-8">
+    <div class="text-center mb-6">
+     <div style="font-size: 48px; margin-bottom: 12px;">
+      🎉
+     </div>
+     <h2 class="font-heading text-2xl mb-2" style="color: #2d4a3e;">7-Day Challenge Complete!</h2>
+     <p class="text-sm" style="color: #7a8b7e;">You've completed all 7 days of gentle desk yoga.</p>
+    </div>
+    <div class="rounded-xl p-5 mb-5 shadow-sm" style="background-color: #ffffff;">
+     <h3 class="font-heading font-bold mb-3" style="color: #2d4a3e; font-size: 16px;">Your Summary</h3>
+     <div class="space-y-2 text-sm" style="color: #7a8b7e;">
+      <div class="flex justify-between">
+       <span>Total poses completed:</span> <span id="total-poses-count" class="font-bold" style="color: #c4956a;">0</span>
+      </div>
+      <div class="flex justify-between">
+       <span>Focus areas explored:</span> <span class="font-bold" style="color: #c4956a;">7</span>
+      </div>
+      <div class="flex justify-between">
+       <span>Total practice time:</span> <span id="total-time-count" class="font-bold" style="color: #c4956a;">0 mins</span>
+      </div>
+     </div>
+    </div>
+    <div class="rounded-xl p-5 mb-5 shadow-sm" style="background-color: #ffffff;">
+     <h3 class="font-heading font-bold mb-3" style="color: #2d4a3e; font-size: 16px;">Focus Areas Mastered</h3>
+     <div class="space-y-2 text-xs" style="color: #7a8b7e;">
+      <div class="flex items-center gap-2"><i data-lucide="check-circle" style="width:16px;height:16px;color:#c4956a;"></i> Neck &amp; Shoulders
+      </div>
+      <div class="flex items-center gap-2"><i data-lucide="check-circle" style="width:16px;height:16px;color:#c4956a;"></i> Wrists &amp; Hands
+      </div>
+      <div class="flex items-center gap-2"><i data-lucide="check-circle" style="width:16px;height:16px;color:#c4956a;"></i> Spine &amp; Posture
+      </div>
+      <div class="flex items-center gap-2"><i data-lucide="check-circle" style="width:16px;height:16px;color:#c4956a;"></i> Hips &amp; Legs
+      </div>
+      <div class="flex items-center gap-2"><i data-lucide="check-circle" style="width:16px;height:16px;color:#c4956a;"></i> Eyes &amp; Face
+      </div>
+      <div class="flex items-center gap-2"><i data-lucide="check-circle" style="width:16px;height:16px;color:#c4956a;"></i> Full Upper Body
+      </div>
+      <div class="flex items-center gap-2"><i data-lucide="check-circle" style="width:16px;height:16px;color:#c4956a;"></i> Relaxation &amp; Breathwork
+      </div>
+     </div>
+    </div><button class="w-full px-5 py-3 rounded-xl font-bold text-sm transition-all" style="background-color: #2d4a3e; color: #f0ebe3;" onclick="goToReflection()"> <i data-lucide="pen-tool" style="width:16px;height:16px; vertical-align: middle; margin-right: 8px;"></i> Share Your Reflection </button>
+   </div><!-- Reflection Page -->
+   <div id="reflection-page" style="display: none;" class="max-w-lg mx-auto px-5 mt-6 pb-8">
+    <div class="text-center mb-6">
+     <div style="font-size: 48px; margin-bottom: 12px;">
+      ✨
+     </div>
+     <h2 class="font-heading text-2xl mb-2" style="color: #2d4a3e;">Your Reflection</h2>
+     <p class="text-sm" style="color: #7a8b7e;">How was your 7-day yoga journey?</p>
+    </div>
+    <form onsubmit="submitReflection(event)" class="space-y-4">
+     <div class="rounded-xl p-4 shadow-sm" style="background-color: #ffffff;">
+      <label for="reflection-text" class="block text-sm font-bold mb-2" style="color: #2d4a3e;">What did you enjoy most?</label> <textarea id="reflection-text" placeholder="Share your thoughts..." class="w-full h-24 p-3 rounded-lg text-sm border" style="border-color: #e8e0d5; background-color: #f9f7f3; color: #2d4a3e;" required></textarea>
+     </div>
+     <div class="rounded-xl p-4 shadow-sm" style="background-color: #ffffff;">
+      <label class="block text-sm font-bold mb-3" style="color: #2d4a3e;">Rate your experience</label>
+      <div class="flex gap-2 justify-center">
+       <button type="button" class="rating-btn w-10 h-10 rounded-lg font-bold text-lg" data-rating="1" style="background-color: #e8e0d5; color: #c4956a;">😟</button> <button type="button" class="rating-btn w-10 h-10 rounded-lg font-bold text-lg" data-rating="2" style="background-color: #e8e0d5; color: #c4956a;">😐</button> <button type="button" class="rating-btn w-10 h-10 rounded-lg font-bold text-lg" data-rating="3" style="background-color: #e8e0d5; color: #c4956a;">😊</button> <button type="button" class="rating-btn w-10 h-10 rounded-lg font-bold text-lg" data-rating="4" style="background-color: #e8e0d5; color: #c4956a;">😄</button> <button type="button" class="rating-btn w-10 h-10 rounded-lg font-bold text-lg" data-rating="5" style="background-color: #e8e0d5; color: #c4956a;">🤩</button>
+      </div><input type="hidden" id="reflection-rating" value="0">
+     </div>
+     <div class="flex gap-3">
+      <button type="button" class="flex-1 px-5 py-3 rounded-xl font-bold text-sm transition-all" style="background-color: #e8e0d5; color: #2d4a3e;" onclick="goHome()"> Back </button> <button type="submit" id="submit-reflection-btn" class="flex-1 px-5 py-3 rounded-xl font-bold text-sm transition-all" style="background-color: #2d4a3e; color: #f0ebe3;"> <i data-lucide="send" style="width:16px;height:16px; vertical-align: middle; margin-right: 8px;"></i> Submit </button>
+     </div>
+    </form>
+   </div><!-- Poses Section -->
+   <div id="program-progress" class="max-w-lg mx-auto px-5 mt-4 pb-8">
+    <div class="flex items-center justify-between mb-3">
+     <h2 id="day-title" class="font-heading text-lg" style="color: #2d4a3e;">Day 1</h2><span id="day-focus" class="text-xs font-semibold px-3 py-1 rounded-full" style="background-color: #e8e0d5; color: #7a8b7e;">Focus: Neck &amp; Shoulders</span>
+    </div>
+    <div id="poses-container" class="flex flex-col gap-3"></div>
+   </div><!-- Timer Modal -->
+   <div id="timer-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-5" style="display:none; background: rgba(45,74,62,0.85);">
+    <div class="rounded-2xl p-6 w-full max-w-sm text-center shadow-2xl anim-fade-in" style="background-color: #ffffff;">
+     <h3 id="timer-pose-name" class="font-heading text-xl mb-1" style="color: #2d4a3e;"></h3>
+     <p id="timer-instruction" class="text-sm mb-5" style="color: #7a8b7e;"></p>
+     <div class="relative mx-auto mb-5" style="width:140px;height:140px;">
+      <svg class="w-full h-full -rotate-90" viewbox="0 0 120 120">
+       <circle cx="60" cy="60" r="52" fill="none" stroke="#e8e0d5" stroke-width="8" /> <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#c4956a" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" class="timer-ring" />
+      </svg>
+      <div class="absolute inset-0 flex items-center justify-center">
+       <span id="timer-display" class="font-heading text-3xl" style="color: #2d4a3e;">30</span>
+      </div>
+     </div>
+     <div class="flex gap-3 justify-center">
+      <button id="timer-toggle" class="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all" style="background-color: #2d4a3e; color: #f0ebe3;" onclick="toggleTimer()"> <i data-lucide="play" style="width:16px;height:16px;"></i> <span>Start</span> </button> <button class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all" style="background-color: #e8e0d5; color: #2d4a3e;" onclick="closeTimer()"> <i data-lucide="x" style="width:16px;height:16px;"></i> Close </button>
+     </div>
+    </div>
+   </div><!-- Completion Toast -->
+   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg font-bold text-sm flex items-center gap-2 transition-all" style="display:none; background-color: #2d4a3e; color: #f0ebe3; transform: translate(-50%, 20px); opacity: 0;">
+    <i data-lucide="sparkles" style="width:16px;height:16px;color:#d4a87a;"></i> <span id="toast-msg"></span>
+   </div>
+  </div>
+  <script>
+// ============ REFERENCE DATA ============
+const YOGA_PROGRAM = [
+    {
+        day: 1, title: "Day 1", focus: "Neck & Shoulders",
+        poses: [
+            { id: "d1p1", name: "Neck Rolls", duration: 30, emoji: "🔄", instruction: "Slowly roll your head in a circle, 5 times each direction. Keep shoulders relaxed." },
+            { id: "d1p2", name: "Shoulder Shrugs", duration: 20, emoji: "⬆️", instruction: "Inhale, lift shoulders to ears. Exhale, drop them down. Repeat 8 times." },
+            { id: "d1p3", name: "Ear to Shoulder", duration: 30, emoji: "👂", instruction: "Tilt right ear to right shoulder, hold. Switch sides. Feel the gentle stretch." },
+            { id: "d1p4", name: "Chin Tucks", duration: 20, emoji: "🫳", instruction: "Draw your chin straight back creating a double chin. Hold 5 seconds, repeat 6 times." }
+        ]
+    },
+    {
+        day: 2, title: "Day 2", focus: "Wrists & Hands",
+        poses: [
+            { id: "d2p1", name: "Wrist Circles", duration: 25, emoji: "🌀", instruction: "Circle your wrists slowly 10 times in each direction. Spread fingers wide." },
+            { id: "d2p2", name: "Prayer Stretch", duration: 30, emoji: "🙏", instruction: "Press palms together at chest, lower hands keeping palms together until you feel the stretch." },
+            { id: "d2p3", name: "Finger Spreads", duration: 20, emoji: "🖐️", instruction: "Spread fingers as wide as possible, hold 5 seconds, make a fist. Repeat 8 times." },
+            { id: "d2p4", name: "Desk Press", duration: 25, emoji: "✋", instruction: "Place palms face-down on desk, fingers toward you. Gently lean forward to stretch." }
+        ]
+    },
+    {
+        day: 3, title: "Day 3", focus: "Spine & Posture",
+        poses: [
+            { id: "d3p1", name: "Seated Cat-Cow", duration: 30, emoji: "🐱", instruction: "Hands on knees. Inhale, arch back and look up. Exhale, round spine and tuck chin." },
+            { id: "d3p2", name: "Seated Twist", duration: 30, emoji: "🔀", instruction: "Place right hand on left knee, twist left. Hold 15 seconds. Switch sides." },
+            { id: "d3p3", name: "Chest Opener", duration: 25, emoji: "💫", instruction: "Clasp hands behind back, squeeze shoulder blades, lift chest. Hold and breathe." },
+            { id: "d3p4", name: "Side Bend", duration: 25, emoji: "🌿", instruction: "Raise right arm overhead, lean left. Hold 15 seconds. Switch sides." }
+        ]
+    },
+    {
+        day: 4, title: "Day 4", focus: "Hips & Legs",
+        poses: [
+            { id: "d4p1", name: "Seated Pigeon", duration: 35, emoji: "🦵", instruction: "Cross right ankle over left knee. Gently lean forward. Hold, then switch." },
+            { id: "d4p2", name: "Ankle Circles", duration: 20, emoji: "🦶", instruction: "Lift one foot, circle ankle 10 times each direction. Switch feet." },
+            { id: "d4p3", name: "Knee Hugs", duration: 25, emoji: "🤗", instruction: "Hug one knee to chest while seated. Hold 15 seconds each side." },
+            { id: "d4p4", name: "Calf Raises", duration: 25, emoji: "⬆️", instruction: "Feet flat, lift heels high. Hold 3 seconds at top. Lower slowly. Repeat 12 times." }
+        ]
+    },
+    {
+        day: 5, title: "Day 5", focus: "Eyes & Face",
+        poses: [
+            { id: "d5p1", name: "Eye Circles", duration: 20, emoji: "👀", instruction: "Look up, right, down, left in a slow circle. 5 times each direction." },
+            { id: "d5p2", name: "Palming", duration: 30, emoji: "🤲", instruction: "Rub palms together to warm them. Cup over closed eyes. Breathe and relax." },
+            { id: "d5p3", name: "Jaw Release", duration: 25, emoji: "😌", instruction: "Open mouth wide, move jaw side to side gently. Then massage jaw muscles." },
+            { id: "d5p4", name: "Focus Shift", duration: 25, emoji: "🎯", instruction: "Focus on thumb at arm's length, then something far away. Alternate 10 times." }
+        ]
+    },
+    {
+        day: 6, title: "Day 6", focus: "Full Upper Body",
+        poses: [
+            { id: "d6p1", name: "Eagle Arms", duration: 30, emoji: "🦅", instruction: "Cross right arm under left, wrap forearms, press palms together. Lift elbows. Switch." },
+            { id: "d6p2", name: "Shoulder Rolls", duration: 20, emoji: "🔁", instruction: "Roll shoulders forward 8 times, then backward 8 times. Big, slow circles." },
+            { id: "d6p3", name: "Tricep Stretch", duration: 25, emoji: "💪", instruction: "Raise right arm, bend elbow behind head. Left hand gently pushes elbow. Switch." },
+            { id: "d6p4", name: "Desk Plank", duration: 30, emoji: "📐", instruction: "Place hands on desk edge. Walk feet back to 45-degree angle. Hold plank." }
+        ]
+    },
+    {
+        day: 7, title: "Day 7", focus: "Relaxation & Breathwork",
+        poses: [
+            { id: "d7p1", name: "Box Breathing", duration: 40, emoji: "📦", instruction: "Inhale 4 counts, hold 4 counts, exhale 4 counts, hold 4 counts. Repeat 5 times." },
+            { id: "d7p2", name: "Body Scan", duration: 45, emoji: "🧘", instruction: "Close eyes. Slowly scan attention from toes to crown. Release tension everywhere." },
+            { id: "d7p3", name: "Gratitude Stretch", duration: 30, emoji: "🌅", instruction: "Arms wide, deep breath. Think of 3 things you're grateful for as you stretch." },
+            { id: "d7p4", name: "Final Savasana", duration: 60, emoji: "🕊️", instruction: "Sit back, close eyes, hands on lap. Simply breathe and be still." }
+        ]
+    }
+];
+
+// ============ STATE ============
+let currentDay = 0;
+let completedPoses = new Map(); // key: "dayId_poseId", value: backendRecord
+let timerInterval = null;
+let timerSeconds = 0;
+let timerTotal = 0;
+let timerRunning = false;
+let currentTimerPose = null;
+let allData = [];
+let currentView = 'program'; // 'program', 'summary', 'reflection
+
+const CIRCUMFERENCE = 2 * Math.PI * 52; // ~326.73
+
+// ============ DEFAULT CONFIG ============
+const defaultConfig = {
+    app_title: "7-Day Desk Yoga Reset",
+    app_subtitle: "Gentle stretches you can do right at your desk — no mat needed",
+    cta_text: "Complete each day's poses to build your streak!",
+    background_color: "#f0ebe3",
+    surface_color: "#ffffff",
+    text_color: "#2d4a3e",
+    primary_action_color: "#c4956a",
+    secondary_action_color: "#7a8b7e",
+    font_family: "DM Serif Display",
+    font_size: 16
+};
+
+// ============ ELEMENT SDK ============
+window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+        const bg = config.background_color || defaultConfig.background_color;
+        const surface = config.surface_color || defaultConfig.surface_color;
+        const text = config.text_color || defaultConfig.text_color;
+        const primary = config.primary_action_color || defaultConfig.primary_action_color;
+        const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+        const fontFamily = config.font_family || defaultConfig.font_family;
+        const fontSize = config.font_size || defaultConfig.font_size;
+
+        // Background
+        document.getElementById('app').style.backgroundColor = bg;
+
+        // Title & subtitle
+        const titleEl = document.getElementById('app-title');
+        const subtitleEl = document.getElementById('app-subtitle');
+        titleEl.textContent = config.app_title || defaultConfig.app_title;
+        subtitleEl.textContent = config.app_subtitle || defaultConfig.app_subtitle;
+        titleEl.style.fontFamily = `${fontFamily}, serif`;
+        titleEl.style.fontSize = `${fontSize * 1.75}px`;
+        subtitleEl.style.fontSize = `${fontSize * 0.85}px`;
+
+        // CTA
+        const ctaEl = document.getElementById('cta-text');
+        ctaEl.textContent = config.cta_text || defaultConfig.cta_text;
+        ctaEl.style.color = secondary;
+        ctaEl.style.fontSize = `${fontSize * 0.75}px`;
+
+        // Progress bar surface
+        const progressWrapper = ctaEl.closest('div.rounded-xl');
+        if (progressWrapper) progressWrapper.style.backgroundColor = surface;
+
+        // Progress bar fill
+        document.getElementById('progress-bar').style.background = `linear-gradient(90deg, ${primary}, ${primary}dd)`;
+
+        // Progress text
+        const progressTextEl = document.getElementById('progress-text');
+        if (progressTextEl) progressTextEl.style.color = primary;
+
+        // Day title
+        const dayTitle = document.getElementById('day-title');
+        dayTitle.style.color = text;
+        dayTitle.style.fontFamily = `${fontFamily}, serif`;
+        dayTitle.style.fontSize = `${fontSize * 1.15}px`;
+
+        // Day focus badge
+        const dayFocus = document.getElementById('day-focus');
+        dayFocus.style.fontSize = `${fontSize * 0.72}px`;
+
+        // Header gradient
+        const header = document.querySelector('header');
+        header.style.background = `linear-gradient(135deg, ${text} 0%, ${text}cc 50%, ${text}99 100%)`;
+
+        // Day tabs
+        document.querySelectorAll('.day-tab').forEach(tab => {
+            const isActive = tab.classList.contains('active');
+            tab.style.backgroundColor = isActive ? primary : surface;
+            tab.style.color = isActive ? surface : text;
+            tab.style.fontSize = `${fontSize * 0.72}px`;
+        });
+
+        // Pose cards
+        document.querySelectorAll('.pose-card').forEach(card => {
+            card.style.backgroundColor = surface;
+            const nameEl = card.querySelector('.pose-name');
+            if (nameEl) {
+                nameEl.style.color = text;
+                nameEl.style.fontFamily = `${fontFamily}, serif`;
+                nameEl.style.fontSize = `${fontSize * 0.95}px`;
+            }
+            const descEl = card.querySelector('.pose-desc');
+            if (descEl) {
+                descEl.style.color = secondary;
+                descEl.style.fontSize = `${fontSize * 0.75}px`;
+            }
+            const btnTimer = card.querySelector('.btn-timer');
+            if (btnTimer) {
+                btnTimer.style.backgroundColor = `${text}11`;
+                btnTimer.style.color = text;
+            }
+            const btnDone = card.querySelector('.btn-done');
+            if (btnDone) {
+                const isDone = btnDone.dataset.completed === 'true';
+                if (isDone) {
+                    btnDone.style.backgroundColor = primary;
+                    btnDone.style.color = surface;
+                } else {
+                    btnDone.style.backgroundColor = `${primary}22`;
+                    btnDone.style.color = primary;
+                }
+            }
+        });
+
+        // Timer modal
+        const timerPoseName = document.getElementById('timer-pose-name');
+        timerPoseName.style.fontFamily = `${fontFamily}, serif`;
+        timerPoseName.style.color = text;
+        document.getElementById('timer-instruction').style.color = secondary;
+        document.getElementById('timer-ring').setAttribute('stroke', primary);
+        document.getElementById('timer-display').style.color = text;
+        document.getElementById('timer-display').style.fontFamily = `${fontFamily}, serif`;
+        const timerToggle = document.getElementById('timer-toggle');
+        timerToggle.style.backgroundColor = text;
+        timerToggle.style.color = bg;
+        const timerModal = document.querySelector('#timer-overlay > div');
+        if (timerModal) timerModal.style.backgroundColor = surface;
+    },
+    mapToCapabilities: (config) => ({
+        recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+            { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+        ],
+        borderables: [],
+        fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+    }),
+    mapToEditPanelValues: (config) => new Map([
+        ["app_title", config.app_title || defaultConfig.app_title],
+        ["app_subtitle", config.app_subtitle || defaultConfig.app_subtitle],
+        ["cta_text", config.cta_text || defaultConfig.cta_text]
+    ])
+});
+
+// ============ DATA SDK ============
+const dataHandler = {
+    onDataChanged(data) {
+        allData = data;
+        completedPoses.clear();
+        data.forEach(record => {
+            const key = `${record.day_id}_${record.pose_id}`;
+            completedPoses.set(key, record);
+        });
+        updateUI();
+    }
+};
+
+(async () => {
+    const result = await window.dataSdk.init(dataHandler);
+    if (!result.isOk) {
+        console.error("Data SDK init failed");
+    }
+    buildDayTabs();
+    renderDay(currentDay);
+    lucide.createIcons();
+})();
+
+// ============ UI BUILDING ============
+function buildDayTabs() {
+    const container = document.getElementById('day-tabs');
+    container.innerHTML = '';
+    YOGA_PROGRAM.forEach((day, i) => {
+        const tab = document.createElement('button');
+        tab.className = `day-tab flex-shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap`;
+        tab.dataset.day = i;
+        tab.innerHTML = `<span class="block">${day.title}</span><span class="block text-[10px] font-medium opacity-75">${day.focus}</span>`;
+        tab.onclick = () => selectDay(i);
+        container.appendChild(tab);
+    });
+    updateTabStyles();
+}
+
+function selectDay(i) {
+    currentDay = i;
+    renderDay(i);
+    updateTabStyles();
+}
+
+function updateTabStyles() {
+    const config = window.elementSdk.config;
+    const primary = config.primary_action_color || defaultConfig.primary_action_color;
+    const surface = config.surface_color || defaultConfig.surface_color;
+    const text = config.text_color || defaultConfig.text_color;
+
+    document.querySelectorAll('.day-tab').forEach((tab, idx) => {
+        const isActive = idx === currentDay;
+        tab.classList.toggle('active', isActive);
+        tab.style.backgroundColor = isActive ? primary : surface;
+        tab.style.color = isActive ? surface : text;
+
+        // Show checkmark if day completed
+        const dayData = YOGA_PROGRAM[idx];
+        const allDone = dayData.poses.every(p => completedPoses.has(`${dayData.day}_${p.id}`));
+        const existingCheck = tab.querySelector('.day-check');
+        if (allDone && !existingCheck) {
+            const check = document.createElement('span');
+            check.className = 'day-check ml-1';
+            check.textContent = ' ✓';
+            tab.querySelector('span').appendChild(check);
+        } else if (!allDone && existingCheck) {
+            existingCheck.remove();
+        }
+    });
+}
+
+function renderDay(dayIndex) {
+    const day = YOGA_PROGRAM[dayIndex];
+    document.getElementById('day-title').textContent = day.title;
+    document.getElementById('day-focus').textContent = `Focus: ${day.focus}`;
+
+    const container = document.getElementById('poses-container');
+    container.innerHTML = '';
+
+    day.poses.forEach((pose, i) => {
+        const key = `${day.day}_${pose.id}`;
+        const isDone = completedPoses.has(key);
+
+        const card = document.createElement('div');
+        card.className = 'pose-card rounded-xl p-4 shadow-sm anim-fade-in';
+        card.style.animationDelay = `${i * 0.08}s`;
+        card.style.backgroundColor = (window.elementSdk.config.surface_color || defaultConfig.surface_color);
+        card.dataset.poseKey = key;
+
+        card.innerHTML = `
+            <div class="flex items-start gap-3">
+                <div class="text-2xl flex-shrink-0 mt-0.5">${pose.emoji}</div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="pose-name font-heading font-bold" style="color: ${window.elementSdk.config.text_color || defaultConfig.text_color};">${pose.name}</h3>
+                        <span class="pose-desc flex-shrink-0 text-xs font-semibold" style="color: ${window.elementSdk.config.secondary_action_color || defaultConfig.secondary_action_color};">${pose.duration}s</span>
+                    </div>
+                    <p class="pose-desc text-xs mt-1 leading-relaxed" style="color: ${window.elementSdk.config.secondary_action_color || defaultConfig.secondary_action_color};">${pose.instruction}</p>
+                    <div class="flex gap-2 mt-3">
+                        <button class="btn-timer flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all" style="background-color: ${window.elementSdk.config.text_color || defaultConfig.text_color}11; color: ${window.elementSdk.config.text_color || defaultConfig.text_color};" onclick="openTimer(${dayIndex}, '${pose.id}')">
+                            <i data-lucide="timer" style="width:13px;height:13px;"></i> Timer
+                        </button>
+                        <button class="btn-done flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all" data-completed="${isDone}" style="background-color: ${isDone ? (window.elementSdk.config.primary_action_color || defaultConfig.primary_action_color) : (window.elementSdk.config.primary_action_color || defaultConfig.primary_action_color) + '22'}; color: ${isDone ? (window.elementSdk.config.surface_color || defaultConfig.surface_color) : (window.elementSdk.config.primary_action_color || defaultConfig.primary_action_color)};" onclick="togglePose(${dayIndex}, '${pose.id}', this)">
+                            <i data-lucide="${isDone ? 'check-circle' : 'circle'}" style="width:13px;height:13px;"></i> <span>${isDone ? 'Done' : 'Mark Done'}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+
+    lucide.createIcons();
+    updateProgress();
+}
+
+function updateUI() {
+    renderDay(currentDay);
+    updateTabStyles();
+    updateProgress();
+    checkAllCompleted();
+}
+
+function updateProgress() {
+    let daysCompleted = 0;
+    YOGA_PROGRAM.forEach(day => {
+        const allDone = day.poses.every(p => completedPoses.has(`${day.day}_${p.id}`));
+        if (allDone) daysCompleted++;
+    });
+    const pct = (daysCompleted / 7) * 100;
+    document.getElementById('progress-bar').style.width = `${pct}%`;
+    document.getElementById('progress-text').textContent = `${daysCompleted} / 7 days`;
+}
+
+// ============ TOGGLE POSE ============
+async function togglePose(dayIndex, poseId, btn) {
+    const day = YOGA_PROGRAM[dayIndex];
+    const key = `${day.day}_${poseId}`;
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+
+    if (completedPoses.has(key)) {
+        const record = completedPoses.get(key);
+        const result = await window.dataSdk.delete(record);
+        if (result.isOk) {
+            completedPoses.delete(key);
+        }
+    } else {
+        if (allData.length >= 999) {
+            showToast("Storage limit reached! Try removing some entries.");
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            return;
+        }
+        const result = await window.dataSdk.create({
+            day_id: String(day.day),
+            pose_id: poseId,
+            completed: true,
+            completed_at: new Date().toISOString()
+        });
+        if (result.isOk) {
+            const allDone = day.poses.every(p => {
+                if (p.id === poseId) return true;
+                return completedPoses.has(`${day.day}_${p.id}`);
+            });
+            if (allDone) {
+                showToast(`${day.title} complete! 🎉 Amazing work!`);
+            }
+        }
+    }
+    btn.disabled = false;
+    btn.style.opacity = '1';
+}
+
+// ============ TIMER ============
+function openTimer(dayIndex, poseId) {
+    const day = YOGA_PROGRAM[dayIndex];
+    const pose = day.poses.find(p => p.id === poseId);
+    if (!pose) return;
+
+    currentTimerPose = { dayIndex, poseId, pose };
+    timerSeconds = pose.duration;
+    timerTotal = pose.duration;
+    timerRunning = false;
+
+    document.getElementById('timer-pose-name').textContent = pose.name;
+    document.getElementById('timer-instruction').textContent = pose.instruction;
+    document.getElementById('timer-display').textContent = timerSeconds;
+    document.getElementById('timer-ring').style.strokeDashoffset = '0';
+
+    const toggleBtn = document.getElementById('timer-toggle');
+    toggleBtn.innerHTML = '<i data-lucide="play" style="width:16px;height:16px;"></i> <span>Start</span>';
+
+    document.getElementById('timer-overlay').style.display = 'flex';
+    lucide.createIcons();
+}
+
+function toggleTimer() {
+    const toggleBtn = document.getElementById('timer-toggle');
+    if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        toggleBtn.innerHTML = '<i data-lucide="play" style="width:16px;height:16px;"></i> <span>Resume</span>';
+        lucide.createIcons();
+        return;
+    }
+
+    timerRunning = true;
+    toggleBtn.innerHTML = '<i data-lucide="pause" style="width:16px;height:16px;"></i> <span>Pause</span>';
+    lucide.createIcons();
+
+    timerInterval = setInterval(() => {
+        timerSeconds--;
+        if (timerSeconds <= 0) {
+            timerSeconds = 0;
+            clearInterval(timerInterval);
+            timerRunning = false;
+            const key = `${YOGA_PROGRAM[currentTimerPose.dayIndex].day}_${currentTimerPose.poseId}`;
+            if (!completedPoses.has(key)) {
+                const doneBtn = document.querySelector(`[data-pose-key="${key}"] .btn-done`);
+                if (doneBtn) togglePose(currentTimerPose.dayIndex, currentTimerPose.poseId, doneBtn);
+            }
+            showToast(`${currentTimerPose.pose.name} complete! 🧘`);
+            setTimeout(closeTimer, 1200);
+        }
+        document.getElementById('timer-display').textContent = timerSeconds;
+        const offset = CIRCUMFERENCE * (1 - timerSeconds / timerTotal);
+        document.getElementById('timer-ring').style.strokeDashoffset = offset;
+    }, 1000);
+}
+
+function closeTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-overlay').style.display = 'none';
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.style.display = 'flex';
+    requestAnimationFrame(() => {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translate(-50%, 0)';
+    });
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 20px)';
+        setTimeout(() => { toast.style.display = 'none'; }, 300);
+    }, 2500);
+}
+
+// ============ NAVIGATION ============
+function checkAllCompleted() {
+    const allCompleted = YOGA_PROGRAM.every(day => day.poses.every(p => completedPoses.has(`${day.day}_${p.id}`)));
+    if (allCompleted && currentView === 'program') {
+        showSummary();
+    }
+}
+
+function showSummary() {
+    currentView = 'summary';
+    document.getElementById('day-tabs').style.display = 'none';
+    document.getElementById('poses-container').style.display = 'none';
+    document.getElementById('day-title').style.display = 'none';
+    document.getElementById('day-focus').style.display = 'none';
+    document.getElementById('program-progress').style.display = 'none';
+    document.getElementById('summary-page').style.display = 'block';
+    document.getElementById('reflection-page').style.display = 'none';
+    document.getElementById('home-btn').style.display = 'inline-flex';
+    
+    const totalPoses = allData.length;
+    const totalTime = Math.round(allData.reduce((sum, d) => sum + (YOGA_PROGRAM.flatMap(day => day.poses).find(p => p.id === d.pose_id)?.duration || 0), 0) / 60);
+    document.getElementById('total-poses-count').textContent = totalPoses;
+    document.getElementById('total-time-count').textContent = totalTime + ' mins';
+    
+    lucide.createIcons();
+}
+
+function goToReflection() {
+    currentView = 'reflection';
+    document.getElementById('summary-page').style.display = 'none';
+    document.getElementById('reflection-page').style.display = 'block';
+    
+    document.querySelectorAll('.rating-btn').forEach(btn => {
+        btn.onclick = function(e) {
+            e.preventDefault();
+            document.querySelectorAll('.rating-btn').forEach(b => b.style.transform = 'scale(1)');
+            this.style.transform = 'scale(1.2)';
+            document.getElementById('reflection-rating').value = this.dataset.rating;
+        };
+    });
+    
+    lucide.createIcons();
+}
+
+function goHome() {
+    currentView = 'program';
+    document.getElementById('day-tabs').style.display = 'flex';
+    document.getElementById('poses-container').style.display = 'flex';
+    document.getElementById('day-title').style.display = 'block';
+    document.getElementById('day-focus').style.display = 'inline-block';
+    document.getElementById('program-progress').style.display = 'block';
+    document.getElementById('summary-page').style.display = 'none';
+    document.getElementById('reflection-page').style.display = 'none';
+    document.getElementById('home-btn').style.display = 'none';
+    
+    document.getElementById('reflection-text').value = '';
+    document.getElementById('reflection-rating').value = '0';
+    document.querySelectorAll('.rating-btn').forEach(btn => btn.style.transform = 'scale(1)');
+    
+    lucide.createIcons();
+}
+
+function submitReflection(event) {
+    event.preventDefault();
+    const text = document.getElementById('reflection-text').value;
+    const rating = document.getElementById('reflection-rating').value;
+    
+    if (!text.trim() || rating === '0') {
+        showToast('Please share your thoughts and rate your experience!');
+        return;
+    }
+    
+    showToast('Thank you for your reflection! 🙏');
+    setTimeout(() => {
+        goHome();
+    }, 2000);
+}
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e4ce55bd735403a',t:'MTc3NDkzNDMzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
